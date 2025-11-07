@@ -1,11 +1,11 @@
 package org.martynas.blogapp;
 
-import org.h2.tools.Server;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
-
-import java.sql.SQLException;
+import org.martynas.blogapp.model.Authority;
+import org.martynas.blogapp.repository.AuthorityRepository;
 
 @SpringBootApplication
 public class SpringMvcBlogAppApplication {
@@ -14,9 +14,22 @@ public class SpringMvcBlogAppApplication {
         SpringApplication.run(SpringMvcBlogAppApplication.class, args);
     }
 
-    // Start internal H2 server so we can query the DB from IDE
-    @Bean(initMethod = "start", destroyMethod = "stop")
-    public Server inMemoryH2DatabaseServer() throws SQLException {
-        return Server.createTcpServer("-tcp", "-tcpAllowOthers", "-tcpPort", "9092");
+    @Bean
+    CommandLineRunner initRoles(AuthorityRepository authorityRepository) {
+        return args -> {
+            if (authorityRepository.findByAuthority("ROLE_USER") == null) {
+                Authority userRole = new Authority();
+                userRole.setAuthority("ROLE_USER");
+                authorityRepository.save(userRole);
+                System.out.println("Created ROLE_USER");
+            }
+
+            if (authorityRepository.findByAuthority("ROLE_ADMIN") == null) {
+                Authority adminRole = new Authority();
+                adminRole.setAuthority("ROLE_ADMIN");
+                authorityRepository.save(adminRole);
+                System.out.println("Created ROLE_ADMIN");
+            }
+        };
     }
 }
